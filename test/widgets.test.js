@@ -1,77 +1,100 @@
+// The dashboard widget: content within the core's vocabulary and budget,
+// image served by key, buttons and their failures.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { validateWidgetContent, validateWidgetImage } from '@gladysassistant/integration-sdk';
+import { ACTIONS, imageKey } from '../src/widgets.js';
+import { ADDRESSES, createAll, createWorld } from './helpers/world.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
-
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
-
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+const settingsOf = (world, extra = {}) => ({
+  camera: world.fake.discoveredDevices[0].external_id,
+  ...extra,
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('the widget shows the image, the state and the buttons, within the budget', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const ack = await world.fake.widgetGet('camera', { settings: settingsOf(world), language: 'fr' });
+  assert.equal(ack.success, true, JSON.stringify(ack.error));
+  const { content } = ack.data;
+  assert.deepEqual(validateWidgetContent(content), []);
+  const types = content.components.map((item) => item.type);
+  assert.deepEqual(types, ['text', 'image', 'status', 'button', 'button']);
+  const status = content.components.find((item) => item.type === 'status');
+  assert.deepEqual(
+    status.items.map((item) => [item.label, item.value]),
+    [
+      ['Caméra en ligne', 'En ligne'],
+      ['Mouvement', 'Aucun'],
+      ['Dernier enregistrement', '24/12 10:50'],
+      ['Enregistrement sur mouvement', 'Activé'],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const image = content.components.find((item) => item.type === 'image');
+  const served = await world.fake.widgetGetImage(image.key);
+  assert.equal(served.success, true);
+  assert.deepEqual(validateWidgetImage(served.data.image), []);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+test('the buttons can be hidden; the recording button needs the option', async (t) => {
+  const world = await createWorld({
+    config: { agents: ADDRESSES[0], allow_recording_control: true },
+  });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const shown = await world.fake.widgetGet('camera', { settings: settingsOf(world) });
+  const buttons = shown.data.content.components.filter((item) => item.type === 'button');
+  assert.deepEqual(
+    buttons.map((item) => item.action.key),
+    [ACTIONS.RECORD, ACTIONS.REFRESH, ACTIONS.RECORDING_OFF],
   );
+  assert.equal(buttons[2].action.confirm, true, 'stopping the recordings asks first');
+  const hidden = await world.fake.widgetGet('camera', {
+    settings: settingsOf(world, { show_buttons: false }),
+  });
+  assert.equal(hidden.data.content.components.filter((item) => item.type === 'button').length, 0);
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('widget actions: success in green, failures in red', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const settings = settingsOf(world);
+  const record = await world.fake.widgetAction('camera', ACTIONS.RECORD, {}, { settings });
+  assert.equal(record.success, true);
+  const off = await world.fake.widgetAction('camera', ACTIONS.RECORDING_OFF, {}, { settings });
+  assert.equal(off.success, false);
+  assert.match(off.error.fr, /autorisez-le/);
+  world.server.at(ADDRESSES[0]).down = true;
+  const refresh = await world.fake.widgetAction('camera', ACTIONS.REFRESH, {}, { settings });
+  assert.equal(refresh.success, false);
+  assert.match(refresh.error.en, /does not answer/);
+});
+
+test('no camera chosen, or one removed from the configuration: a message', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const pick = await world.fake.widgetGet('camera', { settings: {}, language: 'de' });
+  assert.match(pick.data.content.components[0].text, /Wähle/);
+  const gone = await world.fake.widgetGet('camera', { settings: { camera: 'nope' } });
+  assert.match(gone.data.content.components[0].text, /no longer in the integration configuration/);
+});
+
+test('image keys change with every image and stay short, whatever the address', async (t) => {
+  const long = `${'a'.repeat(70)}.example`;
+  const world = await createWorld({ config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  const [agent] = world.hub.agents.values();
+  agent.id = `${long}-443`;
+  agent.image = { jpeg: Buffer.alloc(1), at: 1 };
+  agent.imageSeq = 1;
+  const first = imageKey(agent);
+  agent.imageSeq = 2;
+  const second = imageKey(agent);
+  assert.notEqual(first, second);
+  assert.match(first, /^[a-z0-9][a-z0-9-]{0,63}$/);
+  agent.imageSeq = 1;
+  agent.image.at = 2;
+  assert.notEqual(imageKey(agent), first, 'a restart does not serve the previous images');
 });

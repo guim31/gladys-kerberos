@@ -1,0 +1,7 @@
+{
+  "code": 200,
+  "expire": "2026-12-25T09:40:32Z",
+  "role": "admin",
+  "token": "test-token-1",
+  "username": "root"
+}

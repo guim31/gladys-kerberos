@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-kerberos",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Kerberos.io Agent cameras in Gladys Assistant: images, motion, recordings.",
   "type": "module",
   "main": "index.js",
   "scripts": {
