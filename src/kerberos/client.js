@@ -22,8 +22,10 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 const logger = createLogger({ name: 'kerberos-api' });
 
 export const REQUEST_TIMEOUT_MS = 8000;
-// Gladys waits 15 s for an image: login and snapshot must fit.
-export const SNAPSHOT_TIMEOUT_MS = 5000;
+// Gladys waits 15 s for an image: a cached login and the snapshot must fit.
+// The agent waits for the next keyframe of the stream (some cameras send one
+// every 8 s or so).
+export const SNAPSHOT_TIMEOUT_MS = 7000;
 export const DEFAULT_PORT = 80;
 const MAX_JSON_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;

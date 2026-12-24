@@ -458,7 +458,12 @@ export class KerberosHub {
       null,
     );
     const now = this.now();
-    if (agent.manualAt !== null && now - agent.manualAt > this.timings.manualWindowMs) {
+    // At least two readings after the clip, whatever the motion check interval.
+    const manualWindow = Math.max(
+      this.timings.manualWindowMs,
+      2 * this.config.pollSeconds * 1000 + 5000,
+    );
+    if (agent.manualAt !== null && now - agent.manualAt > manualWindow) {
       // A clip asked during a recording going on adds no recording: forget it.
       agent.manualAt = null;
     }

@@ -287,7 +287,13 @@ pas `t`, l'image restait fixe). Code de référence : https://github.com/kerbero
   mouvement. MQTT donnerait le mouvement brut, mais exige un broker configuré côté agent.
 - **`POST /api/camera/record`** force un enregistrement (faux mouvement interne) : il apparaît comme un événement
   ordinaire. L'intégration le marque (`manualAt`) pour ne pas déclencher « mouvement détecté » (pas de boucle de
-  scène). 503 quand la capture redémarre.
+  scène) : le premier nouvel événement dans les 20 s (au moins deux lectures) est le clip, sans comparer l'horloge de l'agent (elle peut
+  dériver). 503 quand la capture redémarre, mais **200 `{recording: true}` alors que rien n'est enregistré** si
+  `capture.recording` vaut `false` ou en `continuous` : l'intégration refuse le clip elle-même dans ces cas.
+- **Relecture de la relecture** (revue du 24/12) : une lecture `/api/dashboard` lente doublée par la suivante
+  ramenait un enregistrement plus ancien et redéclenchait le mouvement : lectures d'un agent jamais doublées
+  (`agent.reading`), `lastEvent` ne recule jamais. Un agent neuf sans aucun enregistrement : la liste vide est la
+  référence, son premier enregistrement est un mouvement.
 - **`POST /api/config`** remplace **toute** la configuration (l'interface web renvoie `config.config` complet) et
   redémarre la capture ~5 s ; il répond 200 « Reconfiguring » **même en cas d'échec d'écriture** : relire pour
   vérifier. Une variable `AGENT_CAPTURE_*` de l'environnement l'emporte au redémarrage. La config contient des

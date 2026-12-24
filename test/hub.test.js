@@ -418,3 +418,16 @@ test('a camera sending no frame: the image request fails in four languages', asy
   assert.equal(ack.success, false);
   assert.match(ack.error.de, /kein Bild von der Kamera/);
 });
+
+test('with a 30 s motion check, a clip read 25 s later is still not motion', async (t) => {
+  const world = await createWorld({ config: { agents: ADDRESSES[0], poll_interval: '30' } });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const [entree] = world.fake.discoveredDevices;
+  const ack = await world.fake.sceneAction('record_clip', { camera: entree.external_id });
+  assert.equal(ack.success, true);
+  world.server.at(ADDRESSES[0]).addEvent();
+  world.advance(25000);
+  await world.hub.pollAll();
+  assert.deepEqual(world.fake.sceneEvents, []);
+});
