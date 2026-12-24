@@ -341,3 +341,80 @@ test('a configuration change re-reads the agents and drops the removed one', asy
     ['Jardin'],
   );
 });
+
+test('a new agent without any recording: its very first recording is motion', async (t) => {
+  const server = twoAgents();
+  const agent = server.at(ADDRESSES[0]);
+  agent.events = [];
+  agent.recordings = 0;
+  const world = await createWorld({ server, config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  agent.events = [{ key: '2026/12/24/1798109520000-x.mp4', timestamp: '1798109520' }];
+  await world.hub.pollAll();
+  assert.equal(world.fake.sceneEvents.length, 1);
+  assert.equal(world.fake.sceneEvents[0].key, 'motion_detected');
+});
+
+test('an older answer arriving last never brings back an older recording', async (t) => {
+  const world = await createWorld({ config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const agent = world.server.at(ADDRESSES[0]);
+  agent.addEvent();
+  await world.hub.pollAll();
+  assert.equal(world.fake.sceneEvents.length, 1);
+  // A stale list (the recording not there yet), then the current one again.
+  const current = agent.events;
+  agent.events = current.slice(1);
+  await world.hub.pollAll();
+  agent.events = current;
+  await world.hub.pollAll();
+  assert.equal(world.fake.sceneEvents.length, 1);
+});
+
+test('readings of one agent are never doubled', async (t) => {
+  const world = await createWorld({ config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  const [agent] = world.hub.agents.values();
+  const first = world.hub.readAgent(agent, { withConfig: false });
+  assert.equal(world.hub.readAgent(agent, { withConfig: false }), first);
+  await first;
+});
+
+test('a clip is refused in red when the agent would record nothing', async (t) => {
+  const server = twoAgents();
+  server.at(ADDRESSES[0]).config.capture.recording = 'false';
+  server.at(ADDRESSES[1]).config.capture.continuous = 'true';
+  const world = await createWorld({ server });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const [entree, jardin] = world.fake.discoveredDevices;
+  const off = await world.fake.sceneAction('record_clip', { camera: entree.external_id });
+  assert.equal(off.success, false);
+  assert.match(off.error.en, /recordings off/);
+  const continuous = await world.fake.sceneAction('record_clip', { camera: jardin.external_id });
+  assert.equal(continuous.success, false);
+  assert.match(continuous.error.fr, /en continu/);
+});
+
+test('recordings already in the state asked for: nothing written', async (t) => {
+  const world = await createWorld({
+    config: { agents: ADDRESSES[0], allow_recording_control: true },
+  });
+  t.after(() => world.app.stop());
+  await createAll(world);
+  const ack = await world.fake.sceneAction('set_recording', { command: 'on' });
+  assert.equal(ack.success, true);
+  assert.equal(world.server.at(ADDRESSES[0]).posts.length, 0);
+});
+
+test('a camera sending no frame: the image request fails in four languages', async (t) => {
+  const world = await createWorld({ config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  const [device] = world.fake.discoveredDevices;
+  world.server.at(ADDRESSES[0]).cameraOnline = false;
+  const ack = await world.fake.getImage(device);
+  assert.equal(ack.success, false);
+  assert.match(ack.error.de, /kein Bild von der Kamera/);
+});

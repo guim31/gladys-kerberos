@@ -34,7 +34,7 @@ on an installation in service: feedback welcome on
    - **Motion duration**: how long the **Motion** feature stays at 1 after a new recording (30
      seconds to 5 minutes, 1 minute by default).
    - **Allow turning recordings off**: off by default. On, the **Motion recording** feature becomes
-     a switch, and the scene action and the widget button work.
+     a switch, and the scene action and the widget button work. For a camera already added, click **Update** on it in the **Discovery** tab.
    - **Language of the names**: the language of the feature names given when a camera is added.
 3. Save, then open the **Discovery** tab: one device per agent, named as in Kerberos. Add the ones
    you want.

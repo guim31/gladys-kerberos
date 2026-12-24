@@ -39,7 +39,8 @@ una instalación en servicio: sus comentarios son bienvenidos en
      nueva grabación (de 30 segundos a 5 minutos, 1 minuto por defecto).
    - **Permitir desactivar las grabaciones**: desactivado por defecto. Activado, la función
      **Grabación por movimiento** se convierte en un interruptor, y la acción de escena y el botón
-     del widget funcionan.
+     del widget funcionan. Para una cámara ya añadida, haga clic en **Actualizar** en la pestaña
+     **Descubrir**.
    - **Idioma de los nombres**: el idioma de los nombres dados a las funciones al añadir una cámara.
 3. Guarde y abra la pestaña **Descubrir**: un dispositivo por agente, con el nombre de Kerberos.
    Añada los que desee.

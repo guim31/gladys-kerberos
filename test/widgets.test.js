@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent, validateWidgetImage } from '@gladysassistant/integration-sdk';
-import { ACTIONS } from '../src/widgets.js';
+import { ACTIONS, imageKey } from '../src/widgets.js';
 import { ADDRESSES, createAll, createWorld } from './helpers/world.js';
 
 const settingsOf = (world, extra = {}) => ({
@@ -79,4 +79,22 @@ test('no camera chosen, or one removed from the configuration: a message', async
   assert.match(pick.data.content.components[0].text, /Wähle/);
   const gone = await world.fake.widgetGet('camera', { settings: { camera: 'nope' } });
   assert.match(gone.data.content.components[0].text, /no longer in the integration configuration/);
+});
+
+test('image keys change with every image and stay short, whatever the address', async (t) => {
+  const long = `${'a'.repeat(70)}.example`;
+  const world = await createWorld({ config: { agents: ADDRESSES[0] } });
+  t.after(() => world.app.stop());
+  const [agent] = world.hub.agents.values();
+  agent.id = `${long}-443`;
+  agent.image = { jpeg: Buffer.alloc(1), at: 1 };
+  agent.imageSeq = 1;
+  const first = imageKey(agent);
+  agent.imageSeq = 2;
+  const second = imageKey(agent);
+  assert.notEqual(first, second);
+  assert.match(first, /^[a-z0-9][a-z0-9-]{0,63}$/);
+  agent.imageSeq = 1;
+  agent.image.at = 2;
+  assert.notEqual(imageKey(agent), first, 'a restart does not serve the previous images');
 });

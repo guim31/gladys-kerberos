@@ -595,7 +595,7 @@
         "es": "La imagen, cámara en línea, movimiento, última grabación y botones para grabar."
       },
       "icon": "video",
-      "action_timeout_seconds": 30,
+      "action_timeout_seconds": 60,
       "settings": [
         {
           "key": "camera",

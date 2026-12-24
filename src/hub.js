@@ -50,10 +50,13 @@ export const DEFAULT_TIMINGS = {
   // A camera without image this long fires "Camera offline" (an agent restarts
   // its capture for a few seconds when its configuration is saved).
   offlineAfterMs: 30 * 1000,
-  // After turning recordings on or off, the agent restarts: read it back then.
+  // After turning recordings on or off, the agent restarts: read it back then,
+  // up to settleReads times.
   settleMs: 4000,
-  // A recording asked by the user is expected within this delay.
-  manualWindowMs: 2 * 60 * 1000,
+  settleReads: 3,
+  // A recording asked by the user is listed within this delay (under a second
+  // on a real agent, plus one reading).
+  manualWindowMs: 20 * 1000,
   // Readings missed in a row before an agent that answered is declared down.
   outageAfter: 2,
   heartbeatMs: 12 * 60 * 60 * 1000,
@@ -109,8 +112,12 @@ export class KerberosHub {
 
   async start(config) {
     this.applyConfig(config);
-    await this.refresh();
-    this.startTimers();
+    try {
+      await this.refresh();
+    } finally {
+      // Whatever the first reading gave, the agents are read again on time.
+      this.startTimers();
+    }
   }
 
   /** Gladys came back (restart): it may have lost states and statuses. */
@@ -126,14 +133,17 @@ export class KerberosHub {
   async reconfigure(config) {
     const previous = this.config;
     this.applyConfig(config);
-    await this.refresh({
-      // Feature names, read-only flag or language changed: publish again.
-      force:
-        !previous ||
-        previous.language !== config.language ||
-        previous.allowRecordingControl !== config.allowRecordingControl,
-    });
-    this.startTimers();
+    try {
+      await this.refresh({
+        // Feature names, read-only flag or language changed: publish again.
+        force:
+          !previous ||
+          previous.language !== config.language ||
+          previous.allowRecordingControl !== config.allowRecordingControl,
+      });
+    } finally {
+      this.startTimers();
+    }
   }
 
   stop() {
@@ -205,6 +215,8 @@ export class KerberosHub {
               cameraOnline: null,
               recordings: null,
               lastEvent: null,
+              baselined: false,
+              reading: null,
               motion: 0,
               motionUntil: 0,
               recordingEnabled: null,
@@ -293,7 +305,9 @@ export class KerberosHub {
     const devices = [...this.agents.values()]
       .filter((agent) => agent.answered)
       .map((agent) => buildDevice(this.gladys, agent, this.config));
-    await this.gladys.publishDiscoveredDevices(devices);
+    await this.gladys
+      .publishDiscoveredDevices(devices)
+      .catch((err) => logger.warn(`Devices not published to Gladys: ${err.message}`));
     if (force) {
       this.gladys.forgetPublishedStates?.();
     }
@@ -301,18 +315,23 @@ export class KerberosHub {
     await this.publishStatus();
   }
 
-  /** One reading of every agent; the configuration only when due. */
+  /**
+   * One reading of every agent; the configuration only when due. Each agent's
+   * states are published as soon as it is read: a slow agent delays no other.
+   */
   pollAll() {
     return this.track(
       (async () => {
         await Promise.all(
-          [...this.agents.values()].map((agent) =>
-            this.readAgent(agent, {
+          [...this.agents.values()].map(async (agent) => {
+            await this.readAgent(agent, {
               withConfig: this.now() - agent.configAt >= this.timings.configEveryMs,
-            }),
-          ),
+            });
+            if (this.isCreated(agent)) {
+              await this.publishAll([agent]);
+            }
+          }),
         );
-        await this.publishAll();
         await this.publishStatus();
       })(),
     );
@@ -329,7 +348,21 @@ export class KerberosHub {
     );
   }
 
-  async readAgent(agent, { withConfig }) {
+  /**
+   * Reads one agent. A reading still going on (slow agent, timer faster than
+   * the timeout) is joined, never doubled: an older answer arriving last
+   * would bring back an older recording.
+   */
+  readAgent(agent, options) {
+    if (!agent.reading) {
+      agent.reading = this.doReadAgent(agent, options).finally(() => {
+        agent.reading = null;
+      });
+    }
+    return agent.reading;
+  }
+
+  async doReadAgent(agent, { withConfig }) {
     try {
       const dashboard = await agent.client.dashboard();
       if (withConfig || !agent.answered) {
@@ -424,29 +457,28 @@ export class KerberosHub {
       (best, event) => (best === null || event.timestamp > best.timestamp ? event : best),
       null,
     );
-    if (!latest) {
-      return;
+    const now = this.now();
+    if (agent.manualAt !== null && now - agent.manualAt > this.timings.manualWindowMs) {
+      // A clip asked during a recording going on adds no recording: forget it.
+      agent.manualAt = null;
     }
     const previous = agent.lastEvent;
-    agent.lastEvent = latest;
-    if (
-      previous === null ||
-      latest.key === previous.key ||
-      latest.timestamp <= previous.timestamp
-    ) {
-      // The first reading is a baseline; the same recording is no news.
+    const baselined = agent.baselined;
+    // The first reading is a baseline, even an empty list: what is there is no news.
+    agent.baselined = true;
+    if (!latest || (previous && latest.timestamp <= previous.timestamp)) {
       return;
     }
-    const now = this.now();
+    agent.lastEvent = latest;
+    if (!baselined || latest.key === previous?.key) {
+      return;
+    }
     if (agent.manualAt !== null) {
-      const manual =
-        now - agent.manualAt <= this.timings.manualWindowMs &&
-        latest.timestamp * 1000 >= agent.manualAt - 60 * 1000;
+      // The first new recording after a clip asked for is that clip (the
+      // agent's clock is not compared: it may be off).
       agent.manualAt = null;
-      if (manual) {
-        logger.debug(`Kerberos agent ${agent.label}: the recording asked for has started`);
-        return;
-      }
+      logger.debug(`Kerberos agent ${agent.label}: the recording asked for has started`);
+      return;
     }
     if (agent.continuous) {
       return;
@@ -618,7 +650,7 @@ export class KerberosHub {
       await this.grab(agent);
     } catch (err) {
       if (!agent.image) {
-        throw failureOf(err.kind ? err : new ActionFailure(ACTION_TEXT.noImage));
+        throw failureOf(err);
       }
       logger.debug(`Kerberos agent ${agent.label}: last image served (${err.message})`);
     }
@@ -652,6 +684,13 @@ export class KerberosHub {
 
   /** Starts a recording now; it is not motion (no trigger, no motion state). */
   async record(agent) {
+    // The agent answers "recording: true" anyway, but records nothing.
+    if (agent.continuous) {
+      throw new ActionFailure(ACTION_TEXT.continuousClip);
+    }
+    if (agent.recordingEnabled === false) {
+      throw new ActionFailure(ACTION_TEXT.recordRefused);
+    }
     try {
       await agent.client.record();
     } catch (err) {
@@ -667,10 +706,20 @@ export class KerberosHub {
       throw new ActionFailure(ACTION_TEXT.controlDisabled);
     }
     try {
-      await agent.client.setRecording(on);
-      await this.sleep(this.timings.settleMs);
-      const config = await agent.client.config();
-      agent.recordingEnabled = config.recordingEnabled;
+      if (await agent.client.setRecording(on)) {
+        // The agent restarts its capture, and only then loads the new setting
+        // (not at all while its camera is down): read it back a few times.
+        for (let attempt = 0; attempt < this.timings.settleReads; attempt += 1) {
+          await this.sleep(this.timings.settleMs);
+          const config = await agent.client.config();
+          agent.recordingEnabled = config.recordingEnabled;
+          if (agent.recordingEnabled === on) {
+            break;
+          }
+        }
+      } else {
+        agent.recordingEnabled = on;
+      }
       agent.configAt = this.now();
     } catch (err) {
       throw failureOf(err);

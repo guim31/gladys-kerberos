@@ -21,7 +21,9 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 
 const logger = createLogger({ name: 'kerberos-api' });
 
-export const REQUEST_TIMEOUT_MS = 10000;
+export const REQUEST_TIMEOUT_MS = 8000;
+// Gladys waits 15 s for an image: login and snapshot must fit.
+export const SNAPSHOT_TIMEOUT_MS = 5000;
 export const DEFAULT_PORT = 80;
 const MAX_JSON_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -141,7 +143,7 @@ export class KerberosClient {
     return this.agent.label;
   }
 
-  async request(path, { method = 'GET', body, auth = true } = {}) {
+  async request(path, { method = 'GET', body, auth = true, timeout = REQUEST_TIMEOUT_MS } = {}) {
     // The method and path only: never the token nor the password.
     logger.debug(`${method} ${this.label} ${path}`);
     const headers = {};
@@ -158,7 +160,7 @@ export class KerberosClient {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         redirect: 'manual',
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeout),
       });
     } catch (err) {
       const reason = err?.name === 'TimeoutError' ? 'timeout' : (err?.cause?.code ?? err?.message);
@@ -270,16 +272,22 @@ export class KerberosClient {
   /**
    * Turns the motion recordings on or off: the configuration is read, changed
    * and written back whole, as the agent's own web interface does. The agent
-   * then restarts its capture for a few seconds.
+   * then restarts its capture for a few seconds. Resolves false when nothing
+   * had to change.
    */
   async setRecording(on) {
     const body = await this.api('/api/config');
     if (!body?.config?.capture) {
       throw new KerberosError(`${this.label} does not answer like a Kerberos Agent (no "config")`);
     }
+    if ((body.config.capture.recording !== 'false') === on) {
+      // Already so: no write, no capture restart.
+      return false;
+    }
     const config = structuredClone(body.config);
     config.capture.recording = on ? 'true' : 'false';
     await this.api('/api/config', { method: 'POST', body: config });
+    return true;
   }
 
   /** Starts a recording now (the agent's "Record" button). */
@@ -294,17 +302,23 @@ export class KerberosClient {
   async snapshot() {
     let response;
     try {
-      response = await this.request('/api/camera/snapshot/jpeg', { auth: true });
+      response = await this.request('/api/camera/snapshot/jpeg', {
+        timeout: SNAPSHOT_TIMEOUT_MS,
+      });
     } catch (err) {
       if (err.kind !== 'auth' || !this.token) {
         throw err;
       }
       this.token = null;
-      response = await this.request('/api/camera/snapshot/jpeg', { auth: true });
+      response = await this.request('/api/camera/snapshot/jpeg', {
+        timeout: SNAPSHOT_TIMEOUT_MS,
+      });
     }
     const buffer = await readLimited(response, MAX_IMAGE_BYTES);
     if (!isJpeg(buffer)) {
-      throw new KerberosError(`${this.label} sent no JPEG image (no frame from the camera yet?)`);
+      throw new KerberosError(`${this.label} sent no JPEG image (no frame from the camera yet?)`, {
+        kind: 'noImage',
+      });
     }
     return buffer;
   }

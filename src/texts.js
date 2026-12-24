@@ -105,6 +105,18 @@ export const ACTION_TEXT = {
     de: 'Der Agent hat keine Aufnahme gestartet (Kamera startet neu oder Aufnahmen sind aus).',
     es: 'El agente no inició una grabación (cámara reiniciándose o grabaciones desactivadas).',
   },
+  continuousClip: {
+    en: 'This agent records continuously: there is no separate clip to start.',
+    fr: 'Cet agent enregistre en continu : pas de séquence à part à démarrer.',
+    de: 'Dieser Agent nimmt dauerhaft auf: Es gibt keinen eigenen Clip zu starten.',
+    es: 'Este agente graba de forma continua: no hay un clip aparte que iniciar.',
+  },
+  unknownCommand: {
+    en: 'Unknown command: choose on or off.',
+    fr: 'Commande inconnue : choisissez activer ou désactiver.',
+    de: 'Unbekannter Befehl: Wähle ein oder aus.',
+    es: 'Orden desconocida: elija activar o desactivar.',
+  },
   recordStarted: {
     en: 'Recording started',
     fr: 'Enregistrement démarré',
@@ -156,6 +168,9 @@ export function failureOf(err) {
   }
   if (err?.kind === 'refused') {
     return new ActionFailure(ACTION_TEXT.recordRefused);
+  }
+  if (err?.kind === 'noImage') {
+    return new ActionFailure(ACTION_TEXT.noImage);
   }
   return new ActionFailure(
     Object.fromEntries(

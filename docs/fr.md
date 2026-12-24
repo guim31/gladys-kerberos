@@ -39,7 +39,8 @@ encore sur une installation en service : vos retours sont les bienvenus sur
      nouvel enregistrement (de 30 secondes à 5 minutes, 1 minute par défaut).
    - **Autoriser l'arrêt des enregistrements** : désactivé par défaut. Activé, la fonctionnalité
      **Enregistrement sur mouvement** devient un interrupteur, et l'action de scène et le bouton du
-     widget fonctionnent.
+     widget fonctionnent. Pour une caméra déjà ajoutée, cliquez sur **Mettre à jour** dans l'onglet
+     **Découverte**.
    - **Langue des noms** : la langue des noms donnés aux fonctionnalités à l'ajout d'une caméra.
 3. Enregistrez, puis ouvrez l'onglet **Découverte** : un appareil par agent, nommé comme dans
    Kerberos. Ajoutez ceux que vous voulez.

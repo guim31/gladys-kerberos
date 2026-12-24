@@ -123,7 +123,7 @@ test('the catalog description holds 10 characters at least in every language', (
 
 test('every message table of the code has the four languages', () => {
   const longWidget = new Set(['pick', 'unknown']);
-  const mediumWidget = new Set(['noImage', 'recordingOn', 'recordingOff']);
+  const mediumWidget = new Set(['noImage']);
   const found = [
     ...problems(INIT_FAILED, 'INIT_FAILED', MAX.message),
     ...problems(STREAM_LOST, 'STREAM_LOST', MAX.message),

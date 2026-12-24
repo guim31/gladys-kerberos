@@ -39,7 +39,8 @@ noch nicht in einer laufenden Installation: Rückmeldungen willkommen auf
      (30 Sekunden bis 5 Minuten, standardmäßig 1 Minute).
    - **Ausschalten der Aufnahmen erlauben**: standardmäßig aus. Eingeschaltet wird die Funktion
      **Aufnahme bei Bewegung** zum Schalter, und die Szenenaktion und die Widget-Schaltfläche
-     funktionieren.
+     funktionieren. Klicke für eine schon hinzugefügte Kamera im Tab **Entdecken** auf
+     **Aktualisieren**.
    - **Sprache der Namen**: die Sprache der Funktionsnamen beim Hinzufügen einer Kamera.
 3. Speichere und öffne dann den Tab **Entdecken**: ein Gerät pro Agent, benannt wie in Kerberos.
    Füge die gewünschten hinzu.

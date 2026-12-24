@@ -11,6 +11,7 @@
 // list, three buttons at most.
 // -----------------------------------------------------------------------------
 
+import { createHash } from 'node:crypto';
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { namesFor } from './devices.js';
 import { WIDGET_KEY, formatRecordingTime } from './hub.js';
@@ -61,7 +62,7 @@ export const TEXT = {
   refresh: { en: 'New image', fr: 'Nouvelle image', de: 'Neues Bild', es: 'Nueva imagen' },
   recordingOn: {
     en: 'Record on motion',
-    fr: 'Enregistrer sur mouvement',
+    fr: 'Enregistrer si mouvement',
     de: 'Bei Bewegung aufnehmen',
     es: 'Grabar con movimiento',
   },
@@ -75,7 +76,13 @@ export const TEXT = {
 
 const t = (text, language) => text[language] ?? text.en;
 
-export const imageKey = (agent) => `cam-${agent.id}-${agent.imageSeq.toString(36)}`.slice(0, 64);
+// The core caches an image one hour by key: the key changes with every image,
+// across restarts too (capture time), and stays short whatever the address.
+export const imageKey = (agent) =>
+  `cam-${createHash('sha1').update(agent.id).digest('hex').slice(0, 10)}-${agent.image.at.toString(36)}-${agent.imageSeq.toString(36)}`;
+
+// The core refuses a widget image over 300 KB.
+const MAX_WIDGET_IMAGE_BYTES = 300 * 1024;
 
 function message(text, language) {
   return {
@@ -190,7 +197,7 @@ async function action(hub, { actionKey, settings }) {
       try {
         await hub.grab(agent, { publish: true });
       } catch (err) {
-        throw failureOf(err.kind ? err : new ActionFailure(ACTION_TEXT.noImage));
+        throw failureOf(err);
       }
       return {};
     case ACTIONS.RECORD:
@@ -214,6 +221,11 @@ export async function widgetImage(hub, key) {
   );
   if (!agent) {
     throw new Error(`Unknown image ${key}`);
+  }
+  if (agent.image.jpeg.length > MAX_WIDGET_IMAGE_BYTES) {
+    throw new Error(
+      `Image over the 300 KB of a widget (${Math.round(agent.image.jpeg.length / 1024)} KB)`,
+    );
   }
   return agent.image.jpeg.toString('base64');
 }

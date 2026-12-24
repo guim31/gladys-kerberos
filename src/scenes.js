@@ -21,7 +21,7 @@ async function recordClip(hub, { fields }) {
 async function setRecording(hub, { fields }) {
   const on = RECORDING_COMMANDS[fields?.command];
   if (on === undefined) {
-    throw new Error(`Unknown command "${fields?.command}": on or off`);
+    throw new ActionFailure(ACTION_TEXT.unknownCommand);
   }
   if (!hub.config.allowRecordingControl) {
     throw new ActionFailure(ACTION_TEXT.controlDisabled);
