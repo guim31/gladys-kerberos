@@ -32,15 +32,19 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/app.js                        every SDK handler, on the real SDK or the tests' fake Gladys
+src/hub.js                        the agents, timers, states, motion, images, transports, triggers
+src/devices.js                    one Gladys camera per agent (features, names)
+src/kerberos/client.js            HTTP client of one agent: login (JWT), dashboard, config, snapshot, record
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/texts.js                      connection status, action messages, ActionFailure, "Check the agents"
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and simulated agents
+test/helpers/fakeKerberos.js      simulated Kerberos agents behind the `fetch` seam
+test/fixtures/kerberos/           answers recorded from a real Kerberos.io Agent v3.16.1 (anonymized)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,8 +82,9 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German ("du") and Spanish
+  ("usted"): action messages, manifest texts, widget texts, feature names, and
+  `docs/{en,fr,de,es}.md` with the same sections. `test/i18n.test.js` checks it.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +264,37 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Kerberos.io Agent : API et pièges (24/12/2026)
+
+Vérifié contre un vrai agent en Docker : `mirror.gcr.io/kerberos/agent:latest` (**v3.16.1**, réseau
+`gladys-test-kerberos`, port 80 non publié), alimenté par `mirror.gcr.io/bluenviron/mediamtx:latest-ffmpeg`
+(`runOnInit` : ffmpeg `lavfi` fond uni + carré blanc en `overlay` dont `x` bouge 15 s sur 90 ; `drawbox` n'évalue
+pas `t`, l'image restait fixe). Code de référence : https://github.com/kerberos-io/agent (MIT),
+`machinery/src/routers/http/routes.go` et `components/kerberos.go`.
+
+- **Authentification** : `POST /api/login` `{ username, password }` → `{ token, expire }` (JWT 24 h, secret
+  régénéré à chaque installation). Identifiants = `AGENT_USERNAME` / `AGENT_PASSWORD`, `root` / `root` par défaut.
+  Mauvais mot de passe : 401 `{ code, message }`. Tout le reste de `/api` exige `Authorization: Bearer`. Un agent
+  recréé invalide les jetons : renouveler une fois sur 401. `/health` répond sans jeton (version, flux connecté).
+- **Aucun mouvement sans région** : la région par défaut a un `polygon` vide et l'agent **saute la détection**
+  (`totalCoordinates == 0`) ; il faut une « Region Of Interest » dessinée (ici posée par `POST /api/config`).
+- **Mouvement = nouvel enregistrement** : `/api/dashboard` donne `cameraOnline`, `numberOfRecordings` et les 5
+  `latestEvents`, **les plus récents d'abord**. Un enregistrement est listé **dès son début** (< 1 s après la
+  première image qui bouge) ; son `timestamp` (secondes) est le début, pré-enregistrement compris (≈ 10 s avant).
+  Un mouvement pendant un enregistrement le prolonge (pas de nouvel événement). `capture.recording: "false"` = plus
+  d'enregistrement, donc plus de mouvement visible ; en `continuous`, chaque fichier est une tranche, pas un
+  mouvement. MQTT donnerait le mouvement brut, mais exige un broker configuré côté agent.
+- **`POST /api/camera/record`** force un enregistrement (faux mouvement interne) : il apparaît comme un événement
+  ordinaire. L'intégration le marque (`manualAt`) pour ne pas déclencher « mouvement détecté » (pas de boucle de
+  scène). 503 quand la capture redémarre.
+- **`POST /api/config`** remplace **toute** la configuration (l'interface web renvoie `config.config` complet) et
+  redémarre la capture ~5 s ; il répond 200 « Reconfiguring » **même en cas d'échec d'écriture** : relire pour
+  vérifier. Une variable `AGENT_CAPTURE_*` de l'environnement l'emporte au redémarrage. La config contient des
+  secrets de l'agent (clé privée de signature, clés S3/Hub) : ne jamais la journaliser. La `key` de l'agent est
+  générée au démarrage tant qu'elle n'est pas enregistrée : **inutilisable comme identifiant** ; l'id Gladys est
+  l'adresse (hôte + port).
+- **`GET /api/config`** attend jusqu'à 2 s une image fraîche : lu une fois par minute seulement.
+  `/api/camera/snapshot/jpeg` sort à la largeur de base (640 px, ~5 Ko sur la mire). Caméra coupée : l'agent met
+  ~15 s à passer `cameraOnline` à false, puis relance sa capture en boucle.
+- Nom : `friendly_name` (`AGENT_NAME`), sinon `name` qui vaut `agent` par défaut (ignoré).

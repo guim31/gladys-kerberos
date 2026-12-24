@@ -1,0 +1,80 @@
+{
+  "cameraOnline": true,
+  "cloudOnline": false,
+  "days": ["24-12-2026"],
+  "latestEvents": [
+    {
+      "key": "2026/12/24/1798105832534-TESTAGENTKEY000000000000000000.mp4",
+      "path": "./data/recordings/2026/12/24/1798105832534-TESTAGENTKEY000000000000000000.mp4",
+      "day": "24-12-2026",
+      "short_day": "Dec 24",
+      "time": "10:50:32",
+      "timestamp": "1798105832",
+      "camera_name": "agent",
+      "camera_key": "TESTAGENTKEY000000000000000000"
+    },
+    {
+      "key": "2026/12/24/1798105742533-TESTAGENTKEY000000000000000000.mp4",
+      "path": "./data/recordings/2026/12/24/1798105742533-TESTAGENTKEY000000000000000000.mp4",
+      "day": "24-12-2026",
+      "short_day": "Dec 24",
+      "time": "10:49:02",
+      "timestamp": "1798105742",
+      "camera_name": "agent",
+      "camera_key": "TESTAGENTKEY000000000000000000"
+    },
+    {
+      "key": "2026/12/24/1798105652533-TESTAGENTKEY000000000000000000.mp4",
+      "path": "./data/recordings/2026/12/24/1798105652533-TESTAGENTKEY000000000000000000.mp4",
+      "day": "24-12-2026",
+      "short_day": "Dec 24",
+      "time": "10:47:32",
+      "timestamp": "1798105652",
+      "camera_name": "agent",
+      "camera_key": "TESTAGENTKEY000000000000000000"
+    },
+    {
+      "key": "2026/12/24/1798105562534-TESTAGENTKEY000000000000000000.mp4",
+      "path": "./data/recordings/2026/12/24/1798105562534-TESTAGENTKEY000000000000000000.mp4",
+      "day": "24-12-2026",
+      "short_day": "Dec 24",
+      "time": "10:46:02",
+      "timestamp": "1798105562",
+      "camera_name": "agent",
+      "camera_key": "TESTAGENTKEY000000000000000000"
+    },
+    {
+      "key": "2026/12/24/1798105472534-TESTAGENTKEY000000000000000000.mp4",
+      "path": "./data/recordings/2026/12/24/1798105472534-TESTAGENTKEY000000000000000000.mp4",
+      "day": "24-12-2026",
+      "short_day": "Dec 24",
+      "time": "10:44:32",
+      "timestamp": "1798105472",
+      "camera_name": "agent",
+      "camera_key": "TESTAGENTKEY000000000000000000"
+    }
+  ],
+  "numberOfRecordings": 5,
+  "offlineMode": "false",
+  "recovery": {
+    "moqHigh": {
+      "reconnects": 0,
+      "lastFrameUnixMillis": 0,
+      "lastWriteMillis": 0
+    },
+    "moqLow": {
+      "reconnects": 0,
+      "lastFrameUnixMillis": 0,
+      "lastWriteMillis": 0
+    },
+    "moqWriteTimeouts": 0,
+    "droppedLiveHDHandshakes": 0,
+    "droppedMotionEvents": 0,
+    "droppedOnvifActions": 0,
+    "watchdogRestarts": 1,
+    "watchdogCooldownSeconds": 0,
+    "runWorkerShutdownTimeouts": 0
+  },
+  "webrtcPending": 0,
+  "webrtcReaders": 0
+}

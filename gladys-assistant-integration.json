@@ -1,177 +1,627 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Kerberos.io",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Kerberos.io Agent cameras: images, motion from recordings, recording control, all local.",
+    "fr": "Caméras Kerberos.io Agent : images, mouvement, enregistrements et leur pilotage, en local.",
+    "de": "Kerberos.io-Agent-Kameras: Bilder, Bewegung, Aufnahmen und ihre Steuerung, lokal.",
+    "es": "Cámaras de Kerberos.io Agent: imágenes, movimiento, grabaciones y su control, en local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-kerberos:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-kerberos/main/cover.png",
+  "categories": ["security"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Kerberos agents",
+        "fr": "Vos agents Kerberos",
+        "de": "Deine Kerberos-Agenten",
+        "es": "Sus agentes Kerberos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Kerberos.io Agent, open source video surveillance: one agent per camera. Enter the address of each agent (its web interface). Then open the Discovery tab: one device per agent.",
+        "fr": "Kerberos.io Agent, vidéosurveillance libre : un agent par caméra. Saisissez l'adresse de chaque agent (son interface web). Ouvrez ensuite l'onglet Découverte : un appareil par agent.",
+        "de": "Kerberos.io Agent, freie Videoüberwachung: ein Agent pro Kamera. Gib die Adresse jedes Agenten ein (seine Weboberfläche). Öffne dann den Tab „Entdecken“: ein Gerät pro Agent.",
+        "es": "Kerberos.io Agent, videovigilancia libre: un agente por cámara. Introduzca la dirección de cada agente (su interfaz web). Luego abra la pestaña Descubrir: un dispositivo por agente."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-kerberos/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "agents",
+      "type": "string",
+      "label": {
+        "en": "Agent addresses",
+        "fr": "Adresses des agents",
+        "de": "Adressen der Agenten",
+        "es": "Direcciones de los agentes"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Separated by commas. Without a port, 80 is used. Add https:// behind a reverse proxy.",
+        "fr": "Séparées par des virgules. Sans port, 80 est utilisé. Ajoutez https:// derrière un proxy inverse.",
+        "de": "Durch Kommas getrennt. Ohne Port wird 80 verwendet. Füge https:// hinter einem Reverse-Proxy hinzu.",
+        "es": "Separadas por comas. Sin puerto, se usa el 80. Añada https:// detrás de un proxy inverso."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.20:8080, 192.168.1.20:8081",
+        "fr": "ex. 192.168.1.20:8080, 192.168.1.20:8081",
+        "de": "z. B. 192.168.1.20:8080, 192.168.1.20:8081",
+        "es": "p. ej. 192.168.1.20:8080, 192.168.1.20:8081"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": ""
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "User name",
+        "fr": "Nom d'utilisateur",
+        "de": "Benutzername",
+        "es": "Usuario"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "The same for every agent (AGENT_USERNAME, root by default).",
+        "fr": "Le même pour tous les agents (AGENT_USERNAME, root par défaut).",
+        "de": "Für alle Agenten gleich (AGENT_USERNAME, standardmäßig root).",
+        "es": "El mismo para todos los agentes (AGENT_USERNAME, root por defecto)."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "root"
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
+      },
+      "description": {
+        "en": "AGENT_PASSWORD of the agents. Empty: root, the Kerberos default.",
+        "fr": "AGENT_PASSWORD des agents. Vide : root, celui de Kerberos par défaut.",
+        "de": "AGENT_PASSWORD der Agenten. Leer: root, der Kerberos-Standard.",
+        "es": "AGENT_PASSWORD de los agentes. Vacío: root, el de Kerberos por defecto."
+      },
+      "required": false
+    },
+    {
+      "key": "poll_interval",
+      "type": "select",
+      "label": {
+        "en": "Motion check",
+        "fr": "Vérification du mouvement",
+        "de": "Bewegungsprüfung",
+        "es": "Comprobación de movimiento"
+      },
+      "description": {
+        "en": "How often each agent is read: new recordings (motion), camera online.",
+        "fr": "Fréquence de lecture de chaque agent : nouveaux enregistrements (mouvement), caméra en ligne.",
+        "de": "Wie oft jeder Agent gelesen wird: neue Aufnahmen (Bewegung), Kamera online.",
+        "es": "Con qué frecuencia se lee cada agente: nuevas grabaciones (movimiento), cámara en línea."
+      },
+      "required": false,
+      "default": "5",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "5",
+          "label": {
+            "en": "5 seconds",
+            "fr": "5 secondes",
+            "de": "5 Sekunden",
+            "es": "5 segundos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 seconds",
+            "fr": "10 secondes",
+            "de": "10 Sekunden",
+            "es": "10 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "snapshot_interval",
+      "type": "select",
+      "label": {
+        "en": "Image refresh",
+        "fr": "Rafraîchissement des images",
+        "de": "Bildaktualisierung",
+        "es": "Actualización de imágenes"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often each camera image is sent to Gladys. Motion also sends one at once.",
+        "fr": "Fréquence d'envoi de l'image de chaque caméra à Gladys. Un mouvement en envoie aussi une aussitôt.",
+        "de": "Wie oft das Bild jeder Kamera an Gladys gesendet wird. Bewegung sendet sofort eines.",
+        "es": "Con qué frecuencia se envía la imagen de cada cámara a Gladys. Un movimiento también envía una al instante."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "60",
+      "options": [
+        {
+          "value": "0",
+          "label": {
+            "en": "Only on motion",
+            "fr": "Seulement sur mouvement",
+            "de": "Nur bei Bewegung",
+            "es": "Solo con movimiento"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "900",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "motion_hold",
+      "type": "select",
+      "label": {
+        "en": "Motion duration",
+        "fr": "Durée du mouvement",
+        "de": "Bewegungsdauer",
+        "es": "Duración del movimiento"
+      },
+      "description": {
+        "en": "How long the motion sensor stays on after a new recording.",
+        "fr": "Durée pendant laquelle le capteur de mouvement reste actif après un nouvel enregistrement.",
+        "de": "Wie lange der Bewegungssensor nach einer neuen Aufnahme aktiv bleibt.",
+        "es": "Cuánto tiempo permanece activo el sensor de movimiento tras una nueva grabación."
+      },
+      "required": false,
+      "default": "60",
+      "options": [
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "allow_recording_control",
+      "type": "boolean",
+      "label": {
+        "en": "Allow turning recordings off",
+        "fr": "Autoriser l'arrêt des enregistrements",
+        "de": "Ausschalten der Aufnahmen erlauben",
+        "es": "Permitir desactivar las grabaciones"
+      },
+      "description": {
+        "en": "Lets Gladys turn the motion recordings of an agent on or off (switch, scene, widget). Off by default: a surveillance camera keeps recording.",
+        "fr": "Permet à Gladys d'activer ou de désactiver les enregistrements sur mouvement d'un agent (interrupteur, scène, widget). Désactivé par défaut : une caméra de surveillance continue d'enregistrer.",
+        "de": "Erlaubt Gladys, die Bewegungsaufnahmen eines Agenten ein- oder auszuschalten (Schalter, Szene, Widget). Standardmäßig aus: Eine Überwachungskamera nimmt weiter auf.",
+        "es": "Permite a Gladys activar o desactivar las grabaciones por movimiento de un agente (interruptor, escena, widget). Desactivado por defecto: una cámara de vigilancia sigue grabando."
+      },
+      "required": false,
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Names given to the features when a camera is added (Motion, Last recording…).",
+        "fr": "Noms donnés aux fonctionnalités à l'ajout d'une caméra (Mouvement, Dernier enregistrement…).",
+        "de": "Namen, die den Funktionen beim Hinzufügen einer Kamera gegeben werden (Bewegung, Letzte Aufnahme…).",
+        "es": "Nombres dados a las funciones al añadir una cámara (Movimiento, Última grabación…)."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check",
+      "label": {
+        "en": "Check the agents",
+        "fr": "Vérifier les agents",
+        "de": "Agenten prüfen",
+        "es": "Comprobar los agentes"
+      },
+      "description": {
+        "en": "Reads every agent again: version, camera online, recordings.",
+        "fr": "Relit chaque agent : version, caméra en ligne, enregistrements.",
+        "de": "Liest jeden Agenten erneut: Version, Kamera online, Aufnahmen.",
+        "es": "Vuelve a leer cada agente: versión, cámara en línea, grabaciones."
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
       "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "label": {
+        "en": "Kerberos: motion detected",
+        "fr": "Kerberos : mouvement détecté",
+        "de": "Kerberos: Bewegung erkannt",
+        "es": "Kerberos: movimiento detectado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "An agent starts a new motion recording, on any camera or the one chosen. The image is sent to Gladys at once.",
+        "fr": "Un agent démarre un nouvel enregistrement sur mouvement, sur toutes les caméras ou celle choisie. L'image est envoyée aussitôt à Gladys.",
+        "de": "Ein Agent startet eine neue Bewegungsaufnahme, auf allen Kameras oder der gewählten. Das Bild wird sofort an Gladys gesendet.",
+        "es": "Un agente inicia una nueva grabación por movimiento, en todas las cámaras o en la elegida. La imagen se envía al instante a Gladys."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "camera",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
+          "required": false,
+          "description": {
+            "en": "Leave empty for every camera.",
+            "fr": "Laisser vide pour toutes les caméras.",
+            "de": "Leer lassen für alle Kameras.",
+            "es": "Déjelo vacío para todas las cámaras."
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "camera_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Camera name",
+            "fr": "Nom de la caméra",
+            "de": "Kameraname",
+            "es": "Nombre de la cámara"
+          }
+        },
+        {
+          "key": "recorded_at",
+          "type": "string",
+          "label": {
+            "en": "Recording time",
+            "fr": "Heure de l'enregistrement",
+            "de": "Uhrzeit der Aufnahme",
+            "es": "Hora de la grabación"
+          }
+        }
+      ]
+    },
+    {
+      "key": "camera_offline",
+      "label": {
+        "en": "Kerberos: camera offline",
+        "fr": "Kerberos : caméra hors ligne",
+        "de": "Kerberos: Kamera offline",
+        "es": "Kerberos: cámara sin conexión"
+      },
+      "description": {
+        "en": "For 30 seconds, an agent has no image from its camera, or the agent itself stops answering.",
+        "fr": "Depuis 30 secondes, un agent n'a plus d'image de sa caméra, ou l'agent lui-même ne répond plus.",
+        "de": "Seit 30 Sekunden hat ein Agent kein Bild von seiner Kamera, oder der Agent selbst antwortet nicht mehr.",
+        "es": "Desde hace 30 segundos, un agente no tiene imagen de su cámara, o el propio agente deja de responder."
+      },
+      "fields": [
+        {
+          "key": "camera",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
+          "required": false,
+          "description": {
+            "en": "Leave empty for every camera.",
+            "fr": "Laisser vide pour toutes les caméras.",
+            "de": "Leer lassen für alle Kameras.",
+            "es": "Déjelo vacío para todas las cámaras."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "camera_name",
+          "type": "string",
+          "label": {
+            "en": "Camera name",
+            "fr": "Nom de la caméra",
+            "de": "Kameraname",
+            "es": "Nombre de la cámara"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "record_clip",
+      "label": {
+        "en": "Kerberos: record a clip",
+        "fr": "Kerberos : enregistrer une séquence",
+        "de": "Kerberos: Clip aufnehmen",
+        "es": "Kerberos: grabar un clip"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Starts a recording now on a camera (e.g. when a door opens). It does not count as motion.",
+        "fr": "Démarre tout de suite un enregistrement sur une caméra (ex. à l'ouverture d'une porte). Il ne compte pas comme un mouvement.",
+        "de": "Startet sofort eine Aufnahme auf einer Kamera (z. B. wenn eine Tür aufgeht). Das zählt nicht als Bewegung.",
+        "es": "Inicia ahora una grabación en una cámara (p. ej. al abrirse una puerta). No cuenta como movimiento."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "camera",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
           "required": true
+        }
+      ]
+    },
+    {
+      "key": "set_recording",
+      "label": {
+        "en": "Kerberos: motion recordings on or off",
+        "fr": "Kerberos : enregistrements sur mouvement",
+        "de": "Kerberos: Bewegungsaufnahmen an oder aus",
+        "es": "Kerberos: grabaciones por movimiento"
+      },
+      "description": {
+        "en": "Turns the motion recordings of one camera or all of them on or off (e.g. off when you are home). Needs the option in the configuration.",
+        "fr": "Active ou désactive les enregistrements sur mouvement d'une caméra ou de toutes (ex. désactivés quand vous êtes là). Demande l'option de la configuration.",
+        "de": "Schaltet die Bewegungsaufnahmen einer oder aller Kameras ein oder aus (z. B. aus, wenn du zu Hause bist). Braucht die Option in der Konfiguration.",
+        "es": "Activa o desactiva las grabaciones por movimiento de una cámara o de todas (p. ej. desactivadas cuando usted está en casa). Requiere la opción de la configuración."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "camera",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
+          "required": false,
+          "description": {
+            "en": "Leave empty for every camera.",
+            "fr": "Laisser vide pour toutes les caméras.",
+            "de": "Leer lassen für alle Kameras.",
+            "es": "Déjelo vacío para todas las cámaras."
+          }
+        },
+        {
+          "key": "command",
+          "type": "select",
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Orden"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "Turn on",
+                "fr": "Activer",
+                "de": "Einschalten",
+                "es": "Activar"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Turn off",
+                "fr": "Désactiver",
+                "de": "Ausschalten",
+                "es": "Desactivar"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "cameras",
+          "type": "number",
+          "label": {
+            "en": "Cameras changed",
+            "fr": "Caméras modifiées",
+            "de": "Geänderte Kameras",
+            "es": "Cámaras modificadas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "camera",
+      "label": {
+        "en": "Kerberos camera",
+        "fr": "Caméra Kerberos",
+        "de": "Kerberos-Kamera",
+        "es": "Cámara Kerberos"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The image, camera online, motion, last recording, and buttons to record.",
+        "fr": "L'image, caméra en ligne, mouvement, dernier enregistrement, et des boutons pour enregistrer.",
+        "de": "Bild, Kamera online, Bewegung, letzte Aufnahme und Schaltflächen zum Aufnehmen.",
+        "es": "La imagen, cámara en línea, movimiento, última grabación y botones para grabar."
+      },
+      "icon": "video",
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "camera",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
+          "required": true
+        },
+        {
+          "key": "show_buttons",
+          "type": "boolean",
+          "label": {
+            "en": "Show the buttons",
+            "fr": "Afficher les boutons",
+            "de": "Schaltflächen anzeigen",
+            "es": "Mostrar los botones"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,424 @@
+{
+  "config": {
+    "type": "",
+    "key": "TESTAGENTKEY000000000000000000",
+    "name": "agent",
+    "friendly_name": "Entree",
+    "time": "false",
+    "offline": "false",
+    "auto_clean": "true",
+    "remove_after_upload": "true",
+    "max_directory_size": 0,
+    "timezone": "Europe/Paris",
+    "capture": {
+      "name": "",
+      "ipcamera": {
+        "rtsp": "rtsp://192.0.2.50:554/stream",
+        "width": 640,
+        "height": 360,
+        "fps": "",
+        "sub_rtsp": "",
+        "sub_width": 0,
+        "sub_height": 0,
+        "base_width": 640,
+        "base_height": 360,
+        "sub_fps": "",
+        "onvif_xaddr": "",
+        "onvif_username": "",
+        "onvif_password": "",
+        "sps_nalus": ["Z0LAFtoCgL/lwEQAAAMABAAAAwBSPFi6gA=="],
+        "pps_nalus": ["aM4PyA=="],
+        "vps_nalus": [null]
+      },
+      "usbcamera": {
+        "device": ""
+      },
+      "raspicamera": {
+        "device": ""
+      },
+      "recording": "true",
+      "snapshots": "true",
+      "motion": "true",
+      "liveview": "true",
+      "liveview_chunking": "false",
+      "continuous": "false",
+      "postrecording": 20,
+      "prerecording": 10,
+      "maxlengthrecording": 30,
+      "transcodingwebrtc": "",
+      "transcodingresolution": 0,
+      "forwardwebrtc": "",
+      "fragmented": "false",
+      "fragmentedduration": 8,
+      "pixelChangeThreshold": 150
+    },
+    "timetable": [
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      }
+    ],
+    "region": {
+      "name": "",
+      "rectangle": {
+        "x1": 0,
+        "y1": 0,
+        "x2": 800,
+        "y2": 640
+      },
+      "coordinate_space": "normalized",
+      "polygon": [
+        {
+          "id": "zone",
+          "coordinates": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ]
+        }
+      ]
+    },
+    "cloud": "s3",
+    "s3": {
+      "proxyuri": "http://proxy.kerberos.io",
+      "bucket": "kerberosaccept",
+      "region": "eu-west-1"
+    },
+    "kstorage": {},
+    "kstorage_secondary": {},
+    "dropbox": {},
+    "mqtturi": "tcp://mqtt.kerberos.io:1883",
+    "mqtt_username": "",
+    "mqtt_password": "",
+    "stunuri": "stun:turn-fra1.kerberos.io:3478",
+    "turn_force": "false",
+    "turnuri": "turn:turn-fra1.kerberos.io:3478",
+    "turn_username": "username1",
+    "turn_password": "password1",
+    "heartbeaturi": "",
+    "hub_encryption": "true",
+    "hub_uri": "https://api.cloud.kerberos.io",
+    "hub_key": "",
+    "hub_private_key": "",
+    "hub_site": "",
+    "condition_uri": "",
+    "encryption": {
+      "enabled": "",
+      "recordings": "",
+      "fingerprint": "",
+      "private_key": "",
+      "symmetric_key": ""
+    },
+    "signing": {
+      "enabled": "true",
+      "private_key": "-----BEGIN PRIVATE KEY-----\nREDACTED\n-----END PRIVATE KEY-----"
+    },
+    "realtimeprocessing": "false",
+    "realtimeprocessing_topic": ""
+  },
+  "custom": {
+    "type": "",
+    "key": "TESTAGENTKEY000000000000000000",
+    "name": "agent",
+    "friendly_name": "Entree",
+    "time": "false",
+    "offline": "false",
+    "auto_clean": "true",
+    "remove_after_upload": "true",
+    "max_directory_size": 0,
+    "timezone": "Europe/Paris",
+    "capture": {
+      "name": "",
+      "ipcamera": {
+        "rtsp": "rtsp://192.0.2.50:554/stream",
+        "width": 640,
+        "height": 360,
+        "fps": "",
+        "sub_rtsp": "",
+        "sub_width": 0,
+        "sub_height": 0,
+        "base_width": 640,
+        "base_height": 0,
+        "sub_fps": "",
+        "onvif_xaddr": "",
+        "onvif_username": "",
+        "onvif_password": "",
+        "sps_nalus": ["Z0LAFtoCgL/lwEQAAAMABAAAAwBSPFi6gA=="],
+        "pps_nalus": ["aM4PyA=="],
+        "vps_nalus": [null]
+      },
+      "usbcamera": {
+        "device": ""
+      },
+      "raspicamera": {
+        "device": ""
+      },
+      "recording": "true",
+      "snapshots": "true",
+      "motion": "true",
+      "liveview": "true",
+      "liveview_chunking": "false",
+      "continuous": "false",
+      "postrecording": 20,
+      "prerecording": 10,
+      "maxlengthrecording": 30,
+      "transcodingwebrtc": "",
+      "transcodingresolution": 0,
+      "forwardwebrtc": "",
+      "fragmented": "false",
+      "fragmentedduration": 8,
+      "pixelChangeThreshold": 150
+    },
+    "timetable": [
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      },
+      {
+        "start1": 0,
+        "end1": 43199,
+        "start2": 43200,
+        "end2": 86400
+      }
+    ],
+    "region": {
+      "name": "",
+      "rectangle": {
+        "x1": 0,
+        "y1": 0,
+        "x2": 800,
+        "y2": 640
+      },
+      "coordinate_space": "normalized",
+      "polygon": [
+        {
+          "id": "zone",
+          "coordinates": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ]
+        }
+      ]
+    },
+    "cloud": "s3",
+    "s3": {
+      "proxyuri": "http://proxy.kerberos.io",
+      "bucket": "kerberosaccept",
+      "region": "eu-west-1"
+    },
+    "kstorage": {},
+    "kstorage_secondary": {},
+    "dropbox": {},
+    "mqtturi": "tcp://mqtt.kerberos.io:1883",
+    "mqtt_username": "",
+    "mqtt_password": "",
+    "stunuri": "stun:turn-fra1.kerberos.io:3478",
+    "turn_force": "false",
+    "turnuri": "turn:turn-fra1.kerberos.io:3478",
+    "turn_username": "username1",
+    "turn_password": "password1",
+    "heartbeaturi": "",
+    "hub_encryption": "true",
+    "hub_uri": "https://api.cloud.kerberos.io",
+    "hub_key": "",
+    "hub_private_key": "",
+    "hub_site": "",
+    "condition_uri": "",
+    "encryption": {
+      "enabled": "",
+      "recordings": "",
+      "fingerprint": "",
+      "private_key": "",
+      "symmetric_key": ""
+    },
+    "signing": {
+      "enabled": "true",
+      "private_key": "-----BEGIN PRIVATE KEY-----\nREDACTED\n-----END PRIVATE KEY-----"
+    },
+    "realtimeprocessing": "false",
+    "realtimeprocessing_topic": ""
+  },
+  "global": {
+    "type": "",
+    "key": "",
+    "name": "",
+    "friendly_name": "",
+    "time": "",
+    "offline": "",
+    "auto_clean": "",
+    "remove_after_upload": "",
+    "max_directory_size": 0,
+    "timezone": "",
+    "capture": {
+      "name": "",
+      "ipcamera": {
+        "rtsp": "",
+        "width": 0,
+        "height": 0,
+        "fps": "",
+        "sub_rtsp": "",
+        "sub_width": 0,
+        "sub_height": 0,
+        "base_width": 0,
+        "base_height": 0,
+        "sub_fps": "",
+        "onvif_xaddr": "",
+        "onvif_username": "",
+        "onvif_password": ""
+      },
+      "usbcamera": {
+        "device": ""
+      },
+      "raspicamera": {
+        "device": ""
+      },
+      "postrecording": 0,
+      "prerecording": 0,
+      "maxlengthrecording": 0,
+      "transcodingwebrtc": "",
+      "transcodingresolution": 0,
+      "forwardwebrtc": ""
+    },
+    "timetable": null,
+    "region": {
+      "name": "",
+      "rectangle": {
+        "x1": 0,
+        "y1": 0,
+        "x2": 0,
+        "y2": 0
+      },
+      "polygon": null
+    },
+    "cloud": "",
+    "s3": {},
+    "kstorage": {},
+    "kstorage_secondary": {},
+    "dropbox": {},
+    "mqtturi": "",
+    "mqtt_username": "",
+    "mqtt_password": "",
+    "stunuri": "",
+    "turn_force": "",
+    "turnuri": "",
+    "turn_username": "",
+    "turn_password": "",
+    "heartbeaturi": "",
+    "hub_encryption": "",
+    "hub_uri": "",
+    "hub_key": "",
+    "hub_private_key": "",
+    "hub_site": "",
+    "condition_uri": "",
+    "encryption": {
+      "enabled": "",
+      "recordings": "",
+      "fingerprint": "",
+      "private_key": "",
+      "symmetric_key": ""
+    },
+    "signing": {
+      "enabled": "",
+      "private_key": ""
+    },
+    "realtimeprocessing_topic": ""
+  },
+  "snapshot": "/9j/2wCEABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko0BGBoaIh4iQyUlQ41eUF6NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Njf/AABEIAWgCgAMBIgACEQEDEQH/xAGiAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgsQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+gEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoLEQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2gAMAwEAAhEDEQA/AM6iiitjIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAvabp32/zP3vl7Mfw5znPv7Vd/4R7/p6/wDIf/16PDn/AC8/8B/rW3UNtMtJWMT/AIR7/p6/8h//AF6P+Ee/6ev/ACH/APXrbopczHyoxP8AhHv+nr/yH/8AXo/4R7/p6/8AIf8A9etuijmYcqMT/hHv+nr/AMh//Xo/4R7/AKev/If/ANetuijmYcqMT/hHv+nr/wAh/wD16P8AhHv+nr/yH/8AXrboo5mHKjE/4R7/AKev/If/ANej/hHv+nr/AMh//Xrboo5mHKjE/wCEe/6ev/If/wBej/hHv+nr/wAh/wD1626KOZhyoxP+Ee/6ev8AyH/9ej/hHv8Ap6/8h/8A1626KOZhyoxP+Ee/6ev/ACH/APXo/wCEe/6ev/If/wBetuijmYcqOJooorQzCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKANvw5/wAvP/Af61t1ieHP+Xn/AID/AFrbrOW5pHYKKKKkYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAcTRRRWxkFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAbfhz/l5/4D/WtusTw5/wAvP/Af61t1nLc0jsFFFFSMKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOJooorYyCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKANvw5/y8/wDAf61t1ieHP+Xn/gP9a26zluaR2CiiipGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHE0UUVsZBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAG34c/wCXn/gP9a26xPDn/Lz/AMB/rW3WctzSOwUUUVIwooooAKKKKACiiigAooooAKKKKACiiigAooooA4miiitjIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA2/Dn/Lz/wAB/rW3WJ4c/wCXn/gP9a26zluaR2CiiipGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHE0UUVsZBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAG34c/5ef+A/1rbrE8Of8vP/AAH+tbdZy3NI7BRRRUjCiiigAooooAKKKKACiiigAooooAKKKKACiiigDiaKKK2MgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDb8Of8vP/Af61t1ieHP+Xn/gP9a26zluaR2CiiipGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHE0UUVsZBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAG34c/5ef8AgP8AWtusTw5/y8/8B/rW3WctzSOwUUUVIwooooAKKKKACiiigAooooAKKKKACiiigAooooA4miiitjIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z"
+}

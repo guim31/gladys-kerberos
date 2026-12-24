@@ -1,0 +1,46 @@
+{
+  "httpStatusCode": 200,
+  "applicationStatusCode": "get_success",
+  "entityStatusCode": "healthy",
+  "message": "Healthy",
+  "metadata": {
+    "applicationName": "agent",
+    "applicationVersion": "v3.16.1",
+    "timestamp": 1798105868,
+    "path": "/health"
+  },
+  "data": {
+    "health": {
+      "description": "Agent HTTP service is healthy",
+      "cameraConnected": true,
+      "mainStream": {
+        "configured": true,
+        "connected": true,
+        "packagesProcessed": 6391,
+        "fps": 10,
+        "resolution": {
+          "width": 640,
+          "height": 360
+        },
+        "lastPacketAt": 1798105868
+      },
+      "subStream": {
+        "configured": false,
+        "connected": false,
+        "packagesProcessed": 0,
+        "fps": 0,
+        "resolution": {
+          "width": 0,
+          "height": 0
+        },
+        "lastPacketAt": 0
+      },
+      "hub": {
+        "configured": false,
+        "connected": false,
+        "lastHeartbeatAttemptAt": 0,
+        "lastSuccessfulHeartbeatAt": 0
+      }
+    }
+  }
+}
